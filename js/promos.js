@@ -128,4 +128,7 @@ async function cargarPromos() {
 const limite = setTimeout(usarRespaldo, ESPERA_MAXIMA_MS);
 cargarPromos()
   .catch(err => { console.warn('No se pudieron cargar las promociones:', err); usarRespaldo(); })
-  .finally(() => clearTimeout(limite));
+  .finally(() => {
+    clearTimeout(limite);
+    window.carruselParteLista?.('promos');   // avisa a js/main.js que el carrusel ya tiene las ofertas
+  });

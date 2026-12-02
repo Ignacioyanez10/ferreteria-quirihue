@@ -429,6 +429,37 @@ ul {
   background: rgba(60, 65, 73, .3);
 }
 
+/* Mientras llegan las diapositivas del panel, el carrusel no se muestra (así el visitante no ve
+   cómo se reordenan). Se ven unas barras de carga en su lugar. Sin JavaScript no aplica. */
+.hero__cargando {
+  display: none;
+}
+
+.js .hero--cargando .hero__cargando {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  padding: 0 max(80px, calc((100vw - 1200px) / 2)) 70px;
+}
+
+.js .hero--cargando .slide,
+.js .hero--cargando .hero__arrow,
+.js .hero--cargando .hero__dots {
+  visibility: hidden;
+  opacity: 0;
+  transition: none;
+}
+
+@media (max-width: 960px) {
+  .js .hero--cargando .hero__cargando {
+    align-items: center;
+    padding: 40px 24px 110px;
+  }
+}
+
 /* Diapositiva ocultada desde el panel (Carrusel principal) */
 .hero .slide[hidden] {
   display: none;

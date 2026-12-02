@@ -57,9 +57,19 @@ async function cargarOrden({ db, doc, getDoc }) {
   reiniciar();
 }
 
+// Avisa a js/main.js que esta parte del carrusel ya está lista (aunque haya fallado)
+const lista = nombre => window.carruselParteLista?.(nombre);
+
 if (firebaseListo && hero) {
   conectar().then(fs => Promise.all([
-    cargarBanner(fs).catch(err => console.warn('No se pudo cargar el banner del panel:', err)),
-    cargarOrden(fs).catch(err => console.warn('No se pudo cargar el orden del carrusel:', err))
-  ])).catch(err => console.warn('No se pudo conectar con Firebase:', err));
+    cargarBanner(fs).catch(err => console.warn('No se pudo cargar el banner del panel:', err)).finally(() => lista('banner')),
+    cargarOrden(fs).catch(err => console.warn('No se pudo cargar el orden del carrusel:', err)).finally(() => lista('orden'))
+  ])).catch(err => {
+    console.warn('No se pudo conectar con Firebase:', err);
+    lista('banner');
+    lista('orden');
+  });
+} else {
+  lista('banner');
+  lista('orden');
 }

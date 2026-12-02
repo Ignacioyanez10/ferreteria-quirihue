@@ -1,8 +1,11 @@
 // ===== Skeleton loader de la página =====
-// Se oculta cuando el contenido principal está listo: HTML procesado + imagen del carrusel
-// + fuentes. Nunca espera más de MAX_SKELETON_MS (mapas, marcas y promociones siguen
-// cargando por detrás sin bloquear). Si este archivo no cargara, el CSS lo oculta solo a los 8 s.
-const MAX_SKELETON_MS = 2500;
+// Se oculta cuando el contenido principal está listo: carrusel con su contenido final (fotos,
+// orden y promociones del panel) + imagen de la primera diapositiva + fuentes. Nunca espera más
+// de MAX_SKELETON_MS (mapas y marcas siguen cargando por detrás sin bloquear).
+// Si este archivo no cargara, el CSS lo oculta solo a los 8 s.
+const MAX_SKELETON_MS = 3000;
+let resolverCarruselListo;
+const carruselListo = new Promise(r => { resolverCarruselListo = r; });
 (() => {
   const sk = document.getElementById('page-skeleton');
   if (!sk) return;
@@ -12,9 +15,12 @@ const MAX_SKELETON_MS = 2500;
     sk.addEventListener('transitionend', () => sk.remove(), { once: true });
     setTimeout(() => sk.remove(), 600);
   };
-  const imgHero = document.querySelector('.hero .slide.is-active img');
-  const imagenLista = !imgHero || imgHero.complete ? Promise.resolve()
-    : (imgHero.decode ? imgHero.decode() : new Promise(r => imgHero.addEventListener('load', r, { once: true }))).catch(() => {});
+  // Imagen de la diapositiva que se verá primero (se busca cuando el carrusel ya está ordenado)
+  const imagenLista = carruselListo.then(() => {
+    const imgHero = document.querySelector('.hero .slide.is-active img');
+    if (!imgHero || imgHero.complete) return;
+    return (imgHero.decode ? imgHero.decode() : new Promise(r => imgHero.addEventListener('load', r, { once: true }))).catch(() => {});
+  });
   const fuentes = document.fonts ? document.fonts.ready : Promise.resolve();
   Promise.race([
     Promise.all([imagenLista, fuentes]),
@@ -34,13 +40,20 @@ nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => nav.cla
 
 // ===== Carrusel principal =====
 // Se puede reiniciar con window.reiniciarCarrusel() cuando se agregan diapositivas
-// (lo usa js/promos.js para mostrar las promociones del panel de administración).
+// (lo usan js/promos.js y js/banner.js con lo que viene del panel de administración).
+// Para que el visitante no vea cómo cambian las diapositivas al llegar los datos del panel,
+// el carrusel queda oculto (clase hero--cargando) hasta que avisan las tres partes:
+//   'banner' (fotos), 'orden' (orden y ocultas) y 'promos'  -> window.carruselParteLista(nombre)
+// Si Firebase tarda más de MAX_ESPERA_CARRUSEL_MS, se muestra igual con lo que haya.
+const MAX_ESPERA_CARRUSEL_MS = 3000;
 const heroEl = document.querySelector('.hero');
 const dotsBox = document.querySelector('.hero__dots');
 let slides = [];
 let dots = [];
 let current = 0;
 let timer;
+let carruselVisible = false;
+const partesPendientes = new Set(['banner', 'orden', 'promos']);
 
 function goTo(i) {
   if (slides.length < 2) return;
@@ -52,8 +65,8 @@ function goTo(i) {
 }
 function restart() {
   clearInterval(timer);
-  // Avance automático cada 6 s (se pausa solo mientras la pestaña está en segundo plano)
-  if (slides.length < 2 || document.hidden) return;
+  // Avance automático cada 6 s (se pausa mientras la pestaña está en segundo plano o el carrusel carga)
+  if (!carruselVisible || slides.length < 2 || document.hidden) return;
   timer = setInterval(() => goTo(current + 1), 6000);
 }
 document.addEventListener('visibilitychange', restart);
@@ -76,9 +89,12 @@ function aplicarOrdenCarrusel() {
 function initCarrusel() {
   aplicarOrdenCarrusel();
   slides = [...document.querySelectorAll('.hero .slide:not([hidden])')];
+  // Si el carrusel ya está a la vista y llegan cambios, se mantiene la diapositiva que se está viendo
+  const visible = carruselVisible ? slides.findIndex(s => s.classList.contains('is-active')) : -1;
+  current = Math.max(0, visible);
   dotsBox.replaceChildren();
   slides.forEach((slide, i) => {
-    slide.classList.toggle('is-active', i === 0);
+    slide.classList.toggle('is-active', i === current);
     const dot = document.createElement('button');
     dot.setAttribute('aria-label', `Ir a la diapositiva ${i + 1}`);
     dot.addEventListener('click', () => { goTo(i); restart(); });
@@ -86,10 +102,23 @@ function initCarrusel() {
   });
   dots = [...dotsBox.children];
   heroEl.dataset.slides = slides.length;
-  current = 0;
-  dots[0].classList.add('is-active');
+  dots[current].classList.add('is-active');
   restart();
 }
+
+function mostrarCarrusel() {
+  if (carruselVisible) return;
+  initCarrusel();            // primera diapositiva del orden final
+  carruselVisible = true;
+  heroEl.classList.remove('hero--cargando');
+  restart();
+  resolverCarruselListo();
+}
+window.carruselParteLista = nombre => {
+  partesPendientes.delete(nombre);
+  if (!partesPendientes.size) mostrarCarrusel();
+};
+setTimeout(mostrarCarrusel, MAX_ESPERA_CARRUSEL_MS);
 document.querySelector('.hero__arrow--prev').addEventListener('click', () => { goTo(current - 1); restart(); });
 document.querySelector('.hero__arrow--next').addEventListener('click', () => { goTo(current + 1); restart(); });
 initCarrusel();
