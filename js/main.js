@@ -57,8 +57,25 @@ function restart() {
   timer = setInterval(() => goTo(current + 1), 6000);
 }
 document.addEventListener('visibilitychange', restart);
+// Orden y diapositivas ocultas definidos en el panel (Carrusel principal). js/banner.js lo
+// deja en window.ordenCarrusel = { orden: ['bienvenida', 'b:<id>', 'p:<id>', ...], ocultos: [...] }.
+// Las diapositivas que no están en la lista (nuevas o las del HTML) van al final, en su orden actual.
+function aplicarOrdenCarrusel() {
+  const cfg = window.ordenCarrusel;
+  if (!cfg) return;
+  const todas = [...heroEl.querySelectorAll('.slide')];
+  const ocultos = new Set(cfg.ocultos || []);
+  todas.forEach(s => { s.hidden = !!s.dataset.clave && ocultos.has(s.dataset.clave); });
+  // Si todo quedó oculto, se muestra al menos la bienvenida
+  if (todas.every(s => s.hidden)) todas[0].hidden = false;
+  const pos = s => { const i = (cfg.orden || []).indexOf(s.dataset.clave); return i < 0 ? Infinity : i; };
+  const ancla = heroEl.querySelector('.hero__arrow--prev');
+  todas.slice().sort((a, b) => pos(a) - pos(b)).forEach(s => heroEl.insertBefore(s, ancla));
+}
+
 function initCarrusel() {
-  slides = [...document.querySelectorAll('.hero .slide')];
+  aplicarOrdenCarrusel();
+  slides = [...document.querySelectorAll('.hero .slide:not([hidden])')];
   dotsBox.replaceChildren();
   slides.forEach((slide, i) => {
     slide.classList.toggle('is-active', i === 0);

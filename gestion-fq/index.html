@@ -10,10 +10,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <style>
-    :root { --rojo: #ba1220; --rojo-2: #96101b; --azul: #0b3a9a; --pizarra: #3c4149; --gris: #f4f4f4; --borde: #dcdcdc; --texto: #333; --verde: #25a244; }
+    :root { --rojo: #ba1220; --rojo-2: #96101b; --azul: #2b2f36; --pizarra: #2b2f36; --gris: #f4f4f4; --borde: #dcdcdc; --texto: #333; --verde: #25a244; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: "Open Sans", sans-serif; color: var(--texto); background: var(--gris); min-height: 100vh; }
-    button, input, textarea { font: inherit; }
+    button, input, textarea, select { font: inherit; }
     [hidden] { display: none !important; }
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 8px; padding: 10px 18px; font-weight: 600; cursor: pointer; background: var(--rojo); color: #fff; transition: background .2s; }
     .btn:hover { background: var(--rojo-2); }
@@ -32,8 +32,8 @@
     .login__box img { width: 220px; margin: 0 auto 6px; display: block; }
     .login__box h1 { font-family: Roboto, sans-serif; font-size: 1.2rem; text-align: center; color: var(--pizarra); }
     label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
-    input[type=email], input[type=password], textarea { width: 100%; border: 1px solid var(--borde); border-radius: 8px; padding: 10px 12px; font-weight: 400; }
-    input:focus, textarea:focus { outline: 2px solid var(--azul); border-color: transparent; }
+    input[type=email], input[type=password], input[type=text], select, textarea { width: 100%; background: #fff; color: var(--texto); border: 1px solid var(--borde); border-radius: 8px; padding: 10px 12px; font-weight: 400; }
+    input:focus, textarea:focus, select:focus { outline: 2px solid var(--rojo); border-color: transparent; }
 
     /* Panel */
     .top { background: var(--rojo); color: #fff; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 5; }
@@ -66,7 +66,50 @@
     .vacio { color: #888; text-align: center; padding: 20px; }
     .pie { font-size: 12px; color: #888; text-align: center; }
     .pie code { background: #eee; padding: 2px 6px; border-radius: 4px; user-select: all; }
+    /* Pestañas del panel */
+    .top__izq { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .tabs { display: flex; gap: 4px; background: rgba(0,0,0,.18); padding: 4px; border-radius: 10px; }
+    .tab { border: 0; background: none; color: #fff; padding: 7px 14px; border-radius: 7px; font-weight: 600; cursor: pointer; }
+    .tab:hover { background: rgba(255,255,255,.12); }
+    .tab.is-on { background: #fff; color: var(--rojo); }
+
+    /* Editor del banner */
+    .banner-editor { display: grid; grid-template-columns: 340px 1fr; gap: 24px; align-items: start; }
+    .banner-form { display: grid; gap: 12px; }
+    .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .archivo { justify-content: flex-start; }
+    .acciones { display: flex; gap: 8px; flex-wrap: wrap; }
+    .preview { position: sticky; top: 70px; display: grid; gap: 10px; }
+    .preview__barra { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .segmentado { display: inline-flex; border: 1px solid var(--borde); border-radius: 8px; overflow: hidden; }
+    .segmentado button { border: 0; background: #fff; padding: 7px 12px; cursor: pointer; color: var(--pizarra); display: inline-flex; gap: 6px; align-items: center; }
+    .segmentado button + button { border-left: 1px solid var(--borde); }
+    .segmentado button.is-on { background: var(--pizarra); color: #fff; }
+    .preview__marco { position: relative; overflow: hidden; border-radius: 10px; background: #e9e9e9; border: 1px solid var(--borde); }
+    .preview__marco iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #fff; pointer-events: none; }
+    .preview__marco.is-movil iframe { border-radius: 18px; box-shadow: 0 0 0 6px #111; }
+    .preview__vacio { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 16px; color: #fff; font-weight: 600; background: rgba(0,0,0,.35); pointer-events: none; }
+    .item--banner { grid-template-columns: 160px 1fr auto; }
+    .item--banner img { width: 160px; height: 90px; object-fit: cover; background: #111; }
+    .item__titulo { font-weight: 700; color: var(--pizarra); }
+    .item__sub { font-size: 13px; color: #777; }
+    .item--banner .item__acciones { grid-template-columns: repeat(3, 38px); }
+    .item.is-editando { outline: 2px solid var(--rojo); }
+    .icono:disabled { opacity: .35; cursor: default; }
+    .tipo { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; padding: 2px 8px; border-radius: 20px; margin-bottom: 4px; }
+    .tipo--fija { background: #eceef1; color: var(--pizarra); }
+    .tipo--foto { background: #2b2f36; color: #fff; }
+    .tipo--promo { background: #fde8ea; color: var(--rojo); }
+    @media (max-width: 900px) {
+      .banner-editor { grid-template-columns: 1fr; }
+      .preview { position: static; order: -1; }
+    }
+
     @media (max-width: 640px) {
+      .fila { grid-template-columns: 1fr; }
+      .item--banner { grid-template-columns: 110px 1fr; }
+      .item--banner img { width: 110px; height: 62px; }
+      .item--banner .item__acciones { grid-template-columns: repeat(5, 1fr); }
       .nueva { grid-template-columns: 1fr; }
       .drop { max-width: 240px; }
       .item { grid-template-columns: 70px 1fr; }
@@ -95,13 +138,20 @@
   <!-- ===== PANEL ===== -->
   <div id="vista-panel" hidden>
     <header class="top">
-      <h1><i class="fa-solid fa-tags"></i> Promociones</h1>
+      <div class="top__izq">
+        <h1><i class="fa-solid fa-screwdriver-wrench"></i> Panel</h1>
+        <nav class="tabs" aria-label="Secciones del panel">
+          <button type="button" class="tab is-on" data-tab="promos"><i class="fa-solid fa-tags"></i> Promociones</button>
+          <button type="button" class="tab" data-tab="banner"><i class="fa-solid fa-images"></i> Carrusel principal</button>
+        </nav>
+      </div>
       <div class="top__acciones">
-        <a class="btn btn--gris" href="../#promociones" target="_blank" rel="noopener"><i class="fa-solid fa-eye"></i> Ver web</a>
+        <a class="btn btn--gris" id="btn-ver-web" href="../#promociones" target="_blank" rel="noopener"><i class="fa-solid fa-eye"></i> Ver web</a>
         <button class="btn btn--gris" id="btn-salir"><i class="fa-solid fa-right-from-bracket"></i> Salir</button>
       </div>
     </header>
     <main>
+     <div class="vista" data-vista="promos">
       <section class="card">
         <h2>Agregar promoción</h2>
         <form class="nueva" id="form-nueva">
@@ -130,11 +180,77 @@
         </div>
         <p class="msg" id="msg-lista" aria-live="polite" style="margin-top:10px"></p>
       </section>
+     </div>
+
+     <div class="vista" data-vista="banner" hidden>
+      <section class="card">
+        <h2 id="banner-form-titulo">Agregar diapositiva con foto</h2>
+        <p class="ayuda" style="margin:-8px 0 16px">Las diapositivas nuevas quedan al final del carrusel; después puedes cambiar su posición en la lista de abajo. Las promociones se agregan desde la pestaña Promociones.</p>
+        <div class="banner-editor">
+          <form class="banner-form" id="form-banner">
+            <label class="btn btn--gris archivo">
+              <i class="fa-solid fa-image"></i> <span id="banner-archivo-texto">Elegir imagen…</span>
+              <input type="file" id="banner-imagen" accept="image/jpeg,image/png,image/webp" hidden>
+            </label>
+            <span class="ayuda" style="margin-top:-6px">Usa una foto horizontal (ideal 1600 px de ancho o más). JPG, PNG o WEBP.</span>
+            <label>Encuadre de la foto
+              <select id="banner-posicion"></select>
+              <span class="ayuda">Si la foto se corta, elige qué parte mostrar.</span>
+            </label>
+            <label>Texto pequeño (sobre el título)
+              <input type="text" id="banner-kicker" maxlength="60" placeholder="Ej: Casa Matriz · Chillán">
+            </label>
+            <div class="fila">
+              <label>Título<input type="text" id="banner-titulo" maxlength="60" placeholder="Ej: Visítanos en"></label>
+              <label>Título en rojo<input type="text" id="banner-destacado" maxlength="60" placeholder="Ej: Chillán"></label>
+            </div>
+            <label>Texto
+              <textarea id="banner-texto" maxlength="200" rows="2" placeholder="Ej: Sargento Aldea 913, cerca del mercado."></textarea>
+            </label>
+            <div class="fila">
+              <label>Texto del botón<input type="text" id="banner-boton" maxlength="30" placeholder="Ej: Cómo llegar"></label>
+              <label>El botón lleva a<select id="banner-enlace"></select></label>
+            </div>
+            <span class="ayuda" style="margin-top:-6px">Todos los textos son opcionales. Sin texto del botón, no se muestra botón.</span>
+            <div class="acciones">
+              <button class="btn" type="submit" id="btn-banner-guardar"><i class="fa-solid fa-plus"></i> Publicar diapositiva</button>
+              <button class="btn btn--gris" type="button" id="btn-banner-cancelar" hidden>Cancelar edición</button>
+            </div>
+            <p class="msg" id="msg-banner" aria-live="polite"></p>
+          </form>
+
+          <div class="preview">
+            <div class="preview__barra">
+              <strong>Vista previa</strong>
+              <div class="segmentado" role="group" aria-label="Tamaño de pantalla">
+                <button type="button" class="is-on" data-disp="escritorio"><i class="fa-solid fa-desktop"></i> Computador</button>
+                <button type="button" data-disp="movil"><i class="fa-solid fa-mobile-screen"></i> Celular</button>
+              </div>
+            </div>
+            <div class="preview__marco" id="preview-marco">
+              <iframe id="preview" title="Vista previa del banner" tabindex="-1" aria-hidden="true"></iframe>
+              <p class="preview__vacio" id="preview-vacio">Elige una imagen para ver cómo se verá en la web.</p>
+            </div>
+            <p class="ayuda">Así se verá en la web. La tarjeta gris de abajo ("Tu ferretería y amiga…") se superpone al banner: evita dejar ahí lo importante de la foto.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Orden del carrusel</h2>
+        <p class="ayuda" style="margin:-8px 0 14px">Todas las diapositivas del carrusel principal, en el orden en que se ven en la web. Usa las flechas para cambiar el orden, el ojo para mostrar u ocultar, el lápiz para editar y el basurero para eliminar. Los cambios se ven en la web al recargarla.</p>
+        <div class="lista" id="lista-banner"><p class="vacio">Cargando…</p></div>
+        <div id="importar-banner" hidden style="text-align:center;margin-top:14px">
+          <button class="btn btn--gris" id="btn-importar-banner"><i class="fa-solid fa-file-import"></i> Importar las fotos de los locales que hoy están en la web</button>
+        </div>
+        <p class="msg" id="msg-lista-banner" aria-live="polite" style="margin-top:10px"></p>
+      </section>
+     </div>
 
       <p class="pie">Sesión: <span id="usuario"></span> · UID: <code id="uid"></code></p>
     </main>
   </div>
 
-  <script type="module" src="panel.js?v=4"></script>
+  <script type="module" src="panel.js?v=6"></script>
 </body>
 </html>

@@ -23,6 +23,7 @@ let mostroRespaldo = false;
 function crearDiapositiva(promo) {
   const slide = document.createElement('div');
   slide.className = 'slide slide--promo';
+  if (promo.id) slide.dataset.clave = `p:${promo.id}`;   // para el orden del carrusel (panel)
 
   const contenido = document.createElement('div');
   contenido.className = 'slide__content';
@@ -63,10 +64,11 @@ function crearTarjeta(promo) {
   return fig;
 }
 
-// Reemplaza las diapositivas de oferta del carrusel (se conserva la de bienvenida)
+// Reemplaza las diapositivas de oferta del carrusel. Se conservan la de bienvenida (data-fija)
+// y las del banner con fotos (data-banner, ver js/banner.js); las ofertas van al final.
 function ponerDiapositivas(nodos) {
   if (!hero) return;
-  hero.querySelectorAll('.slide').forEach((s, i) => { if (i > 0) s.remove(); });
+  hero.querySelectorAll('.slide:not([data-fija]):not([data-banner])').forEach(s => s.remove());
   const flecha = hero.querySelector('.hero__arrow--prev');
   nodos.forEach(n => hero.insertBefore(n, flecha));
   if (typeof window.reiniciarCarrusel === 'function') window.reiniciarCarrusel();
@@ -111,7 +113,7 @@ async function cargarPromos() {
   // Solo se descargan las promociones activas: las ocultas (con su imagen) no viajan al visitante.
   const snap = await getDocs(query(promosRef, where('activa', '==', true)));
 
-  const activas = snap.docs.map(d => d.data())
+  const activas = snap.docs.map(d => ({ id: d.id, ...d.data() }))
     .filter(p => typeof p.imagen === 'string' && p.imagen.startsWith('data:image/'))
     .sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0));
 

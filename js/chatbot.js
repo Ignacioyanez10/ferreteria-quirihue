@@ -13,28 +13,37 @@
     whatsapp: '56962044623',             // código de país + número, sin + ni espacios
     whatsappVisible: '+56 9 6204 4623',
 
-    // Horario por día de la semana (0 = domingo … 6 = sábado). null = cerrado.
-    // IMPORTANTE: confirmar con el cliente (en la web todavía aparecen como provisorios).
-    horario: {
-      0: null,
-      1: ['09:00', '19:00'], 2: ['09:00', '19:00'], 3: ['09:00', '19:00'],
-      4: ['09:00', '19:00'], 5: ['09:00', '19:00'],
-      6: ['09:00', '14:00']
-    },
-    horarioTexto: 'Lunes a viernes: 9:00 a 19:00\nSábados: 9:00 a 14:00\nDomingos: cerrado',
-
+    // Cada sucursal tiene su horario por día de la semana (0 = domingo … 6 = sábado).
+    // Cada día es una lista de tramos [apertura, cierre]; null = cerrado.
     sucursales: [
       {
-        clave: 'quirihue',
-        nombre: 'Casa Matriz · Quirihue',
-        direccion: 'José Joaquín Pérez 429, Quirihue',
-        mapa: 'https://www.google.com/maps/search/?api=1&query=Jos%C3%A9+Joaqu%C3%ADn+P%C3%A9rez+429+Quirihue+Chile'
+        clave: 'chillan',
+        ciudad: 'Chillán',
+        nombre: 'Casa Matriz · Chillán',
+        direccion: 'Sargento Aldea 913, Chillán (cerca del mercado y del terminal La Merced)',
+        mapa: 'https://www.google.com/maps/search/?api=1&query=Sargento+Aldea+913+Chill%C3%A1n+Chile',
+        horario: {
+          0: null,
+          1: [['09:00', '17:00']], 2: [['09:00', '17:00']], 3: [['09:00', '17:00']],
+          4: [['09:00', '17:00']], 5: [['09:00', '17:00']],
+          6: [['09:00', '14:00']]
+        },
+        horarioTexto: 'Lunes a viernes: 9:00 a 17:00\nSábados: 9:00 a 14:00\nDomingos: cerrado'
       },
       {
-        clave: 'chillan',
-        nombre: 'Sucursal · Chillán',
-        direccion: 'Sargento Aldea 913, Chillán (cerca del mercado y del terminal La Merced)',
-        mapa: 'https://www.google.com/maps/search/?api=1&query=Sargento+Aldea+913+Chill%C3%A1n+Chile'
+        clave: 'quirihue',
+        ciudad: 'Quirihue',
+        nombre: 'Sucursal · Quirihue',
+        direccion: 'José Joaquín Pérez 429, Quirihue',
+        mapa: 'https://www.google.com/maps/search/?api=1&query=Jos%C3%A9+Joaqu%C3%ADn+P%C3%A9rez+429+Quirihue+Chile',
+        horario: {
+          0: null,
+          1: [['09:00', '13:00'], ['15:00', '18:00']], 2: [['09:00', '13:00'], ['15:00', '18:00']],
+          3: [['09:00', '13:00'], ['15:00', '18:00']], 4: [['09:00', '13:00'], ['15:00', '18:00']],
+          5: [['09:00', '13:00'], ['15:00', '18:00']],
+          6: [['09:00', '14:00']]
+        },
+        horarioTexto: 'Lunes a viernes: 9:00 a 13:00 y 15:00 a 18:00\nSábados: 9:00 a 14:00\nDomingos: cerrado'
       }
     ],
 
@@ -64,21 +73,25 @@
     return { dia: dias[partes.weekday], minutos: Number(partes.hour) * 60 + Number(partes.minute) };
   }
 
-  function estadoAtencion() {
+  // Estado de una sucursal: abierta (y hasta qué hora) o cuándo vuelve a abrir
+  function estadoSucursal(s) {
     const { dia, minutos } = ahoraEnChile();
-    const hoy = DATOS.horario[dia];
-    if (hoy && minutos >= aMin(hoy[0]) && minutos < aMin(hoy[1])) {
-      return { abierto: true, texto: `Ahora estamos **abiertos** (hoy hasta las ${hoy[1]}).` };
-    }
-    // Próxima apertura
+    const tramo = (s.horario[dia] || []).find(([ini, fin]) => minutos >= aMin(ini) && minutos < aMin(fin));
+    if (tramo) return { abierto: true, texto: `**${s.ciudad}:** abierto ahora (hasta las ${tramo[1]}).` };
+    // Próxima apertura (puede ser hoy mismo, por ejemplo después de la colación)
     for (let i = 0; i < 7; i++) {
       const d = (dia + i) % 7;
-      const h = DATOS.horario[d];
-      if (!h || (i === 0 && minutos >= aMin(h[0]))) continue;
+      const sig = (s.horario[d] || []).find(([ini]) => i > 0 || aMin(ini) > minutos);
+      if (!sig) continue;
       const cuando = i === 0 ? 'hoy' : i === 1 ? 'mañana' : ['el domingo', 'el lunes', 'el martes', 'el miércoles', 'el jueves', 'el viernes', 'el sábado'][d];
-      return { abierto: false, texto: `En este momento estamos **cerrados**. Abrimos ${cuando} a las ${h[0]}.` };
+      return { abierto: false, texto: `**${s.ciudad}:** cerrado ahora. Abre ${cuando} a las ${sig[0]}.` };
     }
-    return { abierto: false, texto: 'En este momento estamos **cerrados**.' };
+    return { abierto: false, texto: `**${s.ciudad}:** cerrado ahora.` };
+  }
+
+  function estadoAtencion(lista = DATOS.sucursales) {
+    const estados = lista.map(estadoSucursal);
+    return { abierto: estados.some(e => e.abierto), texto: estados.map(e => e.texto).join('\n') };
   }
 
   // ---------- Botones reutilizables ----------
@@ -137,10 +150,16 @@
     },
     { // Horarios / ¿están abiertos?
       si: t => contiene(t, ['horario', 'hora', 'abren', 'abierto', 'abre ', 'cierran', 'cerrado', 'cierra', 'atienden', 'atencion', 'domingo', 'sabado', 'hoy']),
-      responder: () => ({
-        texto: `${estadoAtencion().texto}\n\n**Horario de atención** (ambas sucursales):\n${DATOS.horarioTexto}`,
-        acciones: [BTN.sucursales, BTN.vendedor()]
-      })
+      responder: t => {
+        // Si pregunta por una ciudad en particular, solo se muestra esa sucursal
+        const filtro = DATOS.sucursales.filter(s => t.includes(s.clave));
+        const lista = filtro.length ? filtro : DATOS.sucursales;
+        return {
+          texto: `${estadoAtencion(lista).texto}\n\n` +
+            lista.map(s => `**Horario ${s.nombre}:**\n${s.horarioTexto}`).join('\n\n'),
+          acciones: [BTN.sucursales, BTN.vendedor()]
+        };
+      }
     },
     { // Sucursales / direcciones
       si: t => contiene(t, ['donde', 'direccion', 'ubica', 'sucursal', 'local', 'tienda', 'llegar', 'mapa', 'quirihue', 'chillan', 'calle']),
@@ -336,9 +355,11 @@
   });
 
   function actualizarEstado() {
-    const { abierto } = estadoAtencion();
-    estadoEl.textContent = abierto ? 'En línea · Tienda abierta' : 'En línea · Tienda cerrada ahora';
-    estadoEl.classList.toggle('is-cerrado', !abierto);
+    const abiertas = DATOS.sucursales.filter(s => estadoSucursal(s).abierto);
+    estadoEl.textContent = abiertas.length === DATOS.sucursales.length ? 'En línea · Tiendas abiertas'
+      : abiertas.length ? `En línea · Abierto en ${abiertas.map(s => s.ciudad).join(' y ')}`
+      : 'En línea · Tiendas cerradas ahora';
+    estadoEl.classList.toggle('is-cerrado', !abiertas.length);
   }
 
   let iniciado = false;

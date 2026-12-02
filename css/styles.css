@@ -8,16 +8,23 @@
   /* franja inferior / hover */
   --rojo-logo: #ba1220;
   /* rojo de "Ferreteria" en el logo */
-  --pizarra: #3c4149;
-  /* topbar, tarjetas oscuras, footer */
-  --pizarra-2: #40434c;
-  --gris-nav: #93969b;
-  /* fondo del menú */
-  --gris-titulo: #636363;
+  /* Colorimetría: rojo principal, blanco secundario y gris grafito */
+  --grafito: #3c4149;
+  /* banner, bloque de cotización, pestañas de sucursales */
+  --grafito-oscuro: #2b2f36;
+  /* barra superior, tarjetas oscuras, footer */
+  --negro: #1a1a1a;
+  /* solo para texto */
+  --negro-fondo: #0d0d0d;
+  /* fondo del bloque "¿Necesitas cotizar?" */
+  --pizarra: var(--negro);
+  --pizarra-2: var(--negro);
+  --gris-titulo: #111111;
   /* títulos de sección */
-  --gris-texto: #7a7a7a;
-  --gris-claro: #f4f4f4;
-  --texto: #333333;
+  --gris-texto: #5f5f5f;
+  --gris-claro: #f5f5f5;
+  /* fondo de secciones alternas (casi blanco) */
+  --texto: #1a1a1a;
   --blanco: #ffffff;
   --sombra: 0 10px 30px rgba(0, 0, 0, .12);
   --sombra-suave: 0 4px 14px rgba(0, 0, 0, .08);
@@ -144,9 +151,9 @@ ul {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: var(--gris-nav);
+  background: var(--blanco);
   height:90px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .12);
 }
 
 .header__brand {
@@ -181,7 +188,7 @@ ul {
 .nav a {
   font-family: "Open Sans", sans-serif;
   font-size: 17px;
-  color: var(--blanco);
+  color: var(--negro);
   padding: 10px 14px;
   position: relative;
   transition: color .2s;
@@ -201,7 +208,7 @@ ul {
 
 .nav a:hover,
 .nav a.is-current {
-  color: white;
+  color: var(--rojo-logo);
 }
 
 .nav a:hover::after,
@@ -213,7 +220,7 @@ ul {
   display: none;
   background: none;
   border: 0;
-  color: var(--blanco);
+  color: var(--negro);
   font-size: 30px;
   padding: 0 20px;
   cursor: pointer;
@@ -224,7 +231,7 @@ ul {
   position: relative;
   height: 560px;
   overflow: hidden;
-  background: #000;
+  background: var(--grafito);
   color: var(--blanco);
 }
 
@@ -239,10 +246,7 @@ ul {
   opacity: 0;
   visibility: hidden;
   transition: opacity .8s, visibility .8s;
-  background:
-    radial-gradient(circle at 75% 50%, rgba(255, 1, 11, .25), transparent 55%),
-    repeating-linear-gradient(135deg, rgba(255, 255, 255, .03) 0 2px, transparent 2px 14px),
-    linear-gradient(120deg, #0d0d0f 0%, #1f2227 60%, var(--pizarra) 100%);
+  background: var(--grafito);  /* fondo liso, sin líneas ni degradados */
 }
 
 .slide.is-active {
@@ -347,6 +351,87 @@ ul {
 
 .hero__dots button.is-active {
   background: var(--rojo);
+}
+
+/* Diapositivas con foto de fondo (fotos de los locales / banner del panel de administración).
+   La foto cubre todo el banner y un degradado negro a la izquierda asegura que el texto se lea. */
+.slide--foto {
+  grid-template-columns: minmax(0, 620px);
+  background: var(--grafito);
+}
+
+.slide__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.slide--foto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(43, 47, 54, .92) 0%, rgba(43, 47, 54, .82) 38%, rgba(43, 47, 54, .35) 62%, rgba(43, 47, 54, .1) 85%);
+}
+
+.slide--foto .slide__content {
+  position: relative;
+  z-index: 1;
+}
+
+.slide--foto .slide__kicker,
+.slide--foto p {
+  color: var(--blanco);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .5);
+}
+
+/* Sin texto: solo la foto, con un leve oscurecido abajo para los puntos */
+.slide--solo-foto::after {
+  background: linear-gradient(0deg, rgba(0, 0, 0, .45) 0%, transparent 30%);
+}
+
+/* Diapositivas de promoción: fondo blanco liso (los afiches tienen fondo blanco y así se integran).
+   Abajo se deja espacio para que la tarjeta del eslogan no tape el afiche. */
+.slide--promo {
+  background: var(--blanco);
+  color: var(--grafito-oscuro);
+  padding-bottom: 70px;
+}
+
+.slide--promo .slide__kicker {
+  color: var(--rojo-logo);
+  font-weight: 700;
+}
+
+.slide--promo p {
+  color: var(--gris-texto);
+}
+
+.slide--promo .slide__media img {
+  max-height: 380px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .15);
+}
+
+@media (max-width: 960px) {
+  .slide--promo .slide__media img {
+    max-height: 200px;
+  }
+}
+
+/* Flechas y puntos en gris cuando se ve una promoción (sobre fondo blanco) */
+.hero:has(.slide--promo.is-active) .hero__arrow {
+  color: var(--grafito);
+}
+
+.hero:has(.slide--promo.is-active) .hero__dots button:not(.is-active) {
+  background: rgba(60, 65, 73, .3);
+}
+
+/* Diapositiva ocultada desde el panel (Carrusel principal) */
+.hero .slide[hidden] {
+  display: none;
 }
 
 /* Con una sola diapositiva no se muestran flechas ni puntos */
@@ -733,9 +818,7 @@ ul {
 
 /* ===== ¿Necesitas cotizar? (bloque negro con borde rojo) ===== */
 .quote {
-  background:
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, .035) 0 3px, transparent 3px 26px),
-    linear-gradient(180deg, rgba(0, 0, 0, .75), rgba(0, 0, 0, .9)), #111;
+  background: var(--negro-fondo);
   border: 2px solid var(--rojo);
   padding: 70px 16px;
   color: var(--blanco);
@@ -957,7 +1040,7 @@ ul {
 
 /* ===== Sucursales (estilo "Nuestros datos" de Lonza) ===== */
 .data-bar {
-  background: #ececec;
+  background: var(--blanco);
   border-bottom: 2px solid var(--rojo);
   display: flex;
   justify-content: center;
@@ -972,7 +1055,7 @@ ul {
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  color: #555;
+  color: var(--texto);
   font-size: 16px;
 }
 
@@ -1019,7 +1102,7 @@ ul {
 }
 
 .branch-tab:hover {
-  background: #555a63;
+  background: #4a4f58;
 }
 
 .branch-tab.is-active {
@@ -1030,7 +1113,7 @@ ul {
   display: none;
   grid-template-columns: 1fr 1.15fr;
   gap: 24px;
-  border-left: 1px solid #555;
+  border-left: 1px solid rgba(0, 0, 0, .15);
   padding-left: 24px;
 }
 
@@ -1074,7 +1157,7 @@ ul {
 }
 
 .hours th {
-  background: #db2b2b;
+  background: var(--rojo-logo);
   color: var(--blanco);
   padding: 16px;
   font-weight: 700;
@@ -1084,7 +1167,8 @@ ul {
   text-align: center;
   padding: 16px;
   border: 1px solid #eee;
-  color: #555;
+  color: var(--texto);
+  line-height: 1.7;
 }
 
 .branch__map {
@@ -1101,14 +1185,10 @@ ul {
   text-align: center;
   color: var(--blanco);
   background:
-    linear-gradient(rgba(30, 30, 30, .78), rgba(30, 30, 30, .78)),
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 40px),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 120px),
-    #6a6a6a;
+    linear-gradient(rgba(43, 47, 54, .85), rgba(43, 47, 54, .85)),
+    url(../img/banner/local-quirihue-movil.webp) center / cover,
+    var(--grafito-oscuro);
 }
-
-/* Para usar una foto real del local en blanco y negro:
-   background: linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.55)), url(../img/local.jpg) center/cover fixed; filter en la imagen: grayscale(1) */
 .banner h2 {
   font-family: "Roboto", sans-serif;
   font-weight: 700;
@@ -1310,6 +1390,19 @@ ul {
   .slide__media--logo img {
     max-height: 130px;
   }
+
+  /* En pantallas angostas el texto va centrado: oscurecido parejo sobre toda la foto */
+  .slide--foto {
+    grid-template-columns: 1fr;
+  }
+
+  .slide--foto::after {
+    background: rgba(43, 47, 54, .65);
+  }
+
+  .slide--solo-foto::after {
+    background: linear-gradient(0deg, rgba(0, 0, 0, .45) 0%, transparent 30%);
+  }
 }
 
 @media (max-width: 860px) {
@@ -1325,7 +1418,7 @@ ul {
     flex-direction: column;
     gap: 0;
     padding: 0;
-    background: var(--gris-nav);
+    background: var(--blanco);
     max-height: 0;
     overflow: hidden;
     transition: max-height .3s;
@@ -1338,7 +1431,7 @@ ul {
 
   .nav a {
     padding: 14px 20px;
-    border-top: 1px solid rgba(255, 255, 255, .25);
+    border-top: 1px solid rgba(0, 0, 0, .08);
   }
 
   .nav a::after {

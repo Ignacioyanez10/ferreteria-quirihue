@@ -22,6 +22,18 @@ La seguridad no viene de que la dirección esté oculta. Viene del login de Fire
 - Los cambios se ven en la web al recargarla, sin tener que subir nada a GitHub.
 - La sesión se cierra al cerrar la pestaña o después de 30 minutos sin actividad.
 
+## Carrusel principal (pestaña "Carrusel principal")
+**Primera vez:** vuelve a copiar `firestore.rules` completo en **Firestore > Reglas** y presiona **Publicar**. Las reglas incluyen la colección `banner` y el documento `config/carrusel` (orden del carrusel); sin este paso, el panel no puede guardar. Si el panel aún no tiene fotos, presiona **"Importar las fotos de los locales que hoy están en la web"**.
+
+- **Orden del carrusel:** una sola lista con todas las diapositivas en el orden en que se ven en la web. Incluye la bienvenida con el logo, las fotos y las promociones visibles. Puedes ordenarlas mezcladas como quieras con las flechas.
+- **Ocultar o mostrar:** el ojo saca una diapositiva del carrusel sin borrarla. En una promoción, el ojo de esta lista la saca solo del carrusel; sigue apareciendo en la sección "Promociones". Para sacarla de toda la web, usa el ojo de la pestaña Promociones.
+- **Editar:** las fotos se editan aquí con el lápiz. El lápiz de una promoción lleva a la pestaña Promociones, porque la imagen y la descripción son las mismas que se ven en esa sección. El texto de la bienvenida es fijo (está en `index.html`).
+- **Eliminar:** el basurero borra la foto. En una promoción la borra también de la sección Promociones. La bienvenida no se puede eliminar, solo ocultar.
+- **Agregar:** las fotos se agregan con el formulario de arriba; las promociones, desde la pestaña Promociones. Lo nuevo queda al final del carrusel hasta que lo muevas.
+- **Fotos:** elige una foto horizontal (ideal de 1600 px de ancho o más) y escribe los textos. Todos los textos son opcionales. La **vista previa** se actualiza mientras escribes, en formato *Computador* o *Celular*, con el mismo diseño de la web.
+- **Encuadre:** si la foto se recorta, elige si se muestra el centro, la parte de arriba o la de abajo.
+- Si el panel no tiene diapositivas o Firebase no responde, la web muestra las fotos de los locales escritas en `index.html` (diapositivas con `data-banner`).
+
 ## Notas
 - Las imágenes se reducen automáticamente a un máximo de 1200 px y se guardan en Firestore. Así funciona con el plan gratuito de Firebase (Spark), que no pide tarjeta.
 - Si Firebase no responde, la web muestra las promociones escritas en `index.html`.
