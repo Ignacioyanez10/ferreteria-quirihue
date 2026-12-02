@@ -1,2 +1,10 @@
 Claude outputs/
 _respaldo_2026-11-13/
+
+# Privado o solo para uso local: no se sube a GitHub
+src/
+.claude/
+PANEL-ADMIN-LEEME.md
+firestore.rules
+# Fotos originales sin optimizar (la web usa las versiones de img/banner/)
+img/Local *.png
